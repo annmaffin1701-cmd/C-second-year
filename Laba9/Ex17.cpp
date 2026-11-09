@@ -26,12 +26,12 @@ struct Panel
     std::array<Slot, 3> slots{};
 };
 
-void Assign(Tool* tool, Panel& panel, std::size_t index)
+void Assign(Tool* tool, Panel& panel, int index)
 {
     panel.slots[index].tool = tool;
 }
 
-void Use(Panel& panel, std::size_t index, int wear)
+void Use(Panel& panel, int index, int wear)
 {
     Tool& tool = *panel.slots[index].tool;
 
