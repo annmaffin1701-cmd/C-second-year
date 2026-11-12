@@ -5,6 +5,7 @@
 // поменяв местами ширину и высоту. Поворот изменяет фотографию в библиотеке;
 // покажите новые размеры через другой альбом.
 
+
 #include <array>
 #include <iostream>
 #include <algorithm>
@@ -18,21 +19,25 @@ struct Photo
 
 struct Biblioteca
 {
-    std::array<Photo, 5> photos{};
+    std::array<Photo*, 5> photos{};
 };
 
 struct Album
 {
     std::array<Photo*, 3> photos{};
+
 };
 
-// Назначаем фотографию в выбранную ячейку альбома
-void Assign(Photo* photo, Album& album, int index)
+void Assign1(Photo* photo, Biblioteca& biblioteca, int index)
 {
-    album.photos[index] = photo;
+    biblioteca.photos[index] = photo;
 }
 
-// Меняем местами ширину и высоту фотографии
+void Assign(Biblioteca& biblioteca, Album& album, int libraryIndex, int albumIndex)
+{
+    album.photos[albumIndex] = biblioteca.photos[libraryIndex];
+}
+
 void Change(Album& album, int index)
 {
     Photo& photo = *album.photos[index];
@@ -44,45 +49,49 @@ void Change(Album& album, int index)
 
 int main()
 {
-    Biblioteca library{{
-        {
-            {1920, 1080},
-            {800, 600},
-            {1200, 800},
-            {900, 700},
-            {1600, 900}
-        }
-    }};
+    Photo photo1{1920, 1080};
+    Photo photo2{800, 600};
+    Photo photo3{1200, 800};
+    Photo photo4{900, 700};
+    Photo photo5{700, 900};
+
+    Biblioteca library{};
 
     Album album1{};
     Album album2{};
 
-    // Заполняем первый альбом
-    Assign(&library.photos[0], album1, 0);
-    Assign(&library.photos[1], album1, 1);
-    Assign(&library.photos[2], album1, 2);
+    
+    Assign1(&photo1, library, 0);
+    Assign1(&photo2, library, 1);
+    Assign1(&photo3, library, 2);
+    Assign1(&photo4, library, 3);
+    Assign1(&photo5, library, 4);
 
-    // Заполняем второй альбом
-    Assign(&library.photos[2], album2, 0);
-    Assign(&library.photos[3], album2, 1);
-    Assign(&library.photos[4], album2, 2);
+   
+    Assign(library, album1, 0, 0);
+    Assign(library, album1, 1, 1);
+    Assign(library, album1, 2, 2);
 
-    // Поворачиваем третью фотографию первого альбома
+
+    Assign(library, album2, 2, 0);
+    Assign(library, album2, 3, 1);
+    Assign(library, album2, 4, 2);
+
     Change(album1, 2);
 
-    // Показываем размеры фотографии в библиотеке
-    std::cout << "Biblioteka: "
-              << library.photos[2].width << " x "
-              << library.photos[2].height << '\n';
 
-  std::cout << "Album 1: "
+    std::cout << "Biblioteka: "
+              << library.photos[2]->width << " x "
+              << library.photos[2]->height << '\n';
+
+    std::cout << "Album 1: "
               << album1.photos[2]->width << " x "
               << album1.photos[2]->height << '\n';
 
-    // Показываем размеры той же фотографии через второй альбом
     std::cout << "Album 2: "
               << album2.photos[0]->width << " x "
               << album2.photos[0]->height << '\n';
 
     return 0;
 }
+
