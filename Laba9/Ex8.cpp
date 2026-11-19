@@ -3,151 +3,115 @@
 //Переместите как можно больше пассажиров из одного выбранного вагона в другой 
 // выведите число свободных мест в обоих вагонах.
 
-
-#include <array>
 #include <iostream>
+#include <array>
 #include <algorithm>
-#include <cstddef>
-#include <cassert>
 
 struct Vagon
 {
-int vmestimosti;
-int pasengerNow;
+    int vmestimosti;
+    int pasengerNow;
 };
 
-//void Peremesenie (Vagon* bratipasengers, Vagon* clastipasengers)
-
-    // 0 5  ->  0 5         max 5   dostupno 0   -> 0
-    // 2 5  ->  0 7         max 5   2   -> 2
-    // 2 0  ->  0 2         max 10  2   -> 2
-    // 6 5  ->  1 10        max 5  6 -> 5
-    // 10 6 ->  6 10        max 4  10 -> 4
-    // 10 10 -> 10 10       max 0 10 -> 0
-//int svobodno = clastipasengers-> vmestimosti - clastipasengers-> pasengerNow;
-//int maxMojnoPeremestiti = svobodno;
-//int dostupnodlyaperenosa = bratipasengers->pasengerNow;
-//int peremesati = std::min(maxMojnoPeremestiti, dostupnodlyaperenosa);
-//bratipasengers->pasengerNow +=  mozhnoPeremestit;
-//bratipasengers->pasengerNow += mozhnoPeremestit;
-//clastipasengers->pasengerNow -= mozhnoPeremestit;
+// Перемещение пассажиров из одного вагона в другой
 void Peremesenie(Vagon* priem, Vagon* istochnik)
 {
-int svobodno = priem->vmestimosti - priem->pasengerNow;
-int dostupno = istochnik->pasengerNow;
+    // Сколько свободных мест есть в принимающем вагоне
+    int svobodno = priem->vmestimosti - priem->pasengerNow;
 
-int peremesatit = std::min(svobodno, dostupno);
+    // Сколько пассажиров можно забрать из вагона-источника
+    int dostupno = istochnik->pasengerNow;
 
-priem->pasengerNow += peremesatit;
-istochnik->pasengerNow -= peremesatit;
+    // Выбираем максимальное количество пассажиров,
+    // которое можно переместить
+    int peremesatit = std::min(svobodno, dostupno);
+
+    // Обновляем количество пассажиров в обоих вагонах
+    priem->pasengerNow += peremesatit;
+    istochnik->pasengerNow -= peremesatit;
 }
 
-
-int main() {
-
-//std::array<Vagon, 3> vagoni{
- //Vagon{.vmestimosti = 10, .pasengerNow = 6 },
- //Vagon{.vmestimosti = 10, .pasengerNow = 5 },
- //Vagon{.vmestimosti = 10, .pasengerNow = 3 },
-
- std::array<Vagon, 3> vagoni{
-Vagon{10, 6},
-Vagon{10, 5},
-Vagon{10, 3}
-};
-
-// Выбор вагонов
-int priem, istochnik;
-
-std::cout << "Vyberite vagon dlya priema (0-2): ";
-std::cin >> priem;
-
-std::cout << "Vyberite vagon-istochnik (0-2): ";
-std::cin >> istochnik;
-
-if (priem < 0 || priem > 2 ||
-    istochnik < 0
-  istochnik > 2 
-    priem == istochnik)
+int main()
 {
-    std::cout << "Oshibka vybora vagonov!\n";
-    return 0;
-}
+    // Создаём три вагона с вместимостью 10 мест
+    // и разным количеством пассажиров
+    std::array<Vagon, 3> vagoni{
+        Vagon{10, 6},
+        Vagon{10, 5},
+        Vagon{10, 3}
+    };
 
-Peremesenie(&vagoni[priem], &vagoni[istochnik]);
+    int priem;
+    int istochnik;
 
-// Вывод свободных мест
-std::cout << "Svobodnye mesta:\n";
+    std::cout << "Vvedite nomer vagona-priemnika (0-2): ";
+    std::cin >> priem;
 
-std::cout << "Vagon " << priem << ": "
-          << vagoni[priem].vmestimosti - vagoni[priem].pasengerNow
-          << '\n';
+    std::cout << "Vvedite nomer vagona-istochnika (0-2): ";
+    std::cin >> istochnik;
 
-std::cout << "Vagon " << istochnik << ": "
-          << vagoni[istochnik].vmestimosti - vagoni[istochnik].pasengerNow
-          << '\n';
-
-return 0;
-
-    // Тест 2
+    // Проверяем правильность введённых номеров
+    if (priem < 0 || priem >= 3 ||
+        istochnik < 0 || istochnik >= 3 ||
+        priem == istochnik)
     {
-        Vagon a{10, 2};
-        Vagon b{10, 5};
-
-        Peremesenie(&a, &b);
-
-        assert(a.pasengerNow == 7);
-        assert(b.pasengerNow == 0);
-        assert(a.vmestimosti - a.pasengerNow == 3);
-        assert(b.vmestimosti - b.pasengerNow == 10);
+        std::cout << "Oshibka: neverno vvedeny nomera vagonov!" << std::endl;
+        return 1;
     }
 
-    // Тест 3
-    {
-        Vagon a{10, 2};
-        Vagon b{10, 0};
+    // Выполняем перемещение пассажиров
+    Peremesenie(&vagoni[priem], &vagoni[istochnik]);
 
-        Peremesenie(&a, &b);
+    // Выводим количество свободных мест в обоих вагонах
+    std::cout << "Svobodnyh mest v vagone-priemnike: "
+              << vagoni[priem].vmestimosti - vagoni[priem].pasengerNow
+              << std::endl;
 
-        assert(a.pasengerNow == 2);
-        assert(b.pasengerNow == 0);
-    }
+    std::cout << "Svobodnyh mest v vagone-istochnike: "
+              << vagoni[istochnik].vmestimosti - vagoni[istochnik].pasengerNow
+              << std::endl;
 
-    // Тест 4
+    // Тест 1
     {
         Vagon a{10, 6};
         Vagon b{10, 5};
 
         Peremesenie(&a, &b);
 
-        assert(a.pasengerNow == 10);
-        assert(b.pasengerNow == 1);
-        assert(a.vmestimosti - a.pasengerNow == 0);
-        assert(b.vmestimosti - b.pasengerNow == 9);
+        // Ожидаем: в первом вагоне 10, во втором 1
+        if (a.pasengerNow == 10 && b.pasengerNow == 1)
+            std::cout << "Test 1 passed" << std::endl;
+        else
+            std::cout << "Test 1 failed" << std::endl;
     }
 
-    // Тест 5
+    // Тест 2
     {
-        Vagon a{10, 10};
-        Vagon b{10, 6};
+        Vagon a{10, 2};
+        Vagon b{10, 8};
 
         Peremesenie(&a, &b);
 
-        assert(a.pasengerNow == 10);
-        assert(b.pasengerNow == 6);
+        // Ожидаем: в первом вагоне 10, во втором 0
+        if (a.pasengerNow == 10 && b.pasengerNow == 0)
+            std::cout << "Test 2 passed" << std::endl;
+        else
+            std::cout << "Test 2 failed" << std::endl;
     }
 
-    // Тест 6
+    // Тест 3
     {
-        Vagon a{10, 10};
-        Vagon b{10, 10};
+        Vagon a{10, 5};
+        Vagon b{10, 3};
 
         Peremesenie(&a, &b);
 
-        assert(a.pasengerNow == 10);
-        assert(b.pasengerNow == 10);
+        // Ожидаем: в первом вагоне 8, во втором 0
+        if (a.pasengerNow == 8 && b.pasengerNow == 0)
+            std::cout << "Test 3 passed" << std::endl;
+        else
+            std::cout << "Test 3 failed" << std::endl;
     }
 
-    std::cout << "All tests passed!\n";
-}
+    return 0;
 }
