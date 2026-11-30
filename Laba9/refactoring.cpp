@@ -1,4 +1,3 @@
-
 #include <iostream>
 
 void printNumberInfo(int number)
@@ -22,12 +21,16 @@ void printNumberInfo(int number)
     if (number == 6)
     {
         std::cout << "The number is 6" << std::endl;
+        std::cout << "Hello" << std::endl;
+        return;
     }
+
+    std::cout << "The number is not 6, hello???" << std::endl;
 }
 
 int main()
 {
-    int number = 10;
+    int number = 5;
 
     printNumberInfo(number);
 
